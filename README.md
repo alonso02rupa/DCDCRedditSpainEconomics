@@ -1,167 +1,122 @@
 # Análisis de Conversaciones Económicas en Reddit: SpainEconomics
 
-Este proyecto nace de una pregunta sencilla pero interesante: **¿de qué habla la gente cuando habla de economía en internet?** Más específicamente, queríamos saber si las personas participan más cuando se trata de temas que les afectan directamente en su día a día, como la vivienda o el trabajo, o cuando se discuten asuntos más generales como la política o la economía del país.
+Este proyecto nace de una pregunta sencilla pero reveladora: **¿de qué habla realmente la gente cuando discute sobre economía en internet?** Queríamos entender si existe lo que llamamos el "yoismo" de las redes sociales, esa tendencia a preocuparse principalmente por el propio bienestar dejando en segundo plano las necesidades globales.
 
-Para responder a esta pregunta, recopilamos y analizamos más de tres años de conversaciones del subreddit SpainEconomics, desde 2022 hasta octubre de 2025.
+Concretamente, nos preguntamos si las personas participan más en conversaciones sobre temas económicos que les afectan directamente en su día a día, como conseguir una vivienda, mantener un trabajo o asegurar su pensión, frente a discusiones más abstractas sobre política económica o indicadores macroeconómicos del país.
+
+Para responder a esta pregunta, recopilamos y analizamos más de 38,000 comentarios del subreddit SpainEconomics, abarcando el período desde octubre de 2024 hasta octubre de 2025.
 
 ---
 
 ## La Hipótesis
 
-Nuestra intuición era que **los temas económicos personales generan más conversación que los temas macroeconómicos generales**. Es decir, que la gente comenta más cuando se habla de vivienda, trabajo o pensiones (cosas que les tocan directamente el bolsillo) que cuando se habla de política económica o indicadores generales.
+Nuestra teoría era clara: **Desde octubre de 2024 a octubre de 2025, los temas de vivienda, empleo y pensiones, que afectan directamente al individuo, generan un mayor volumen de conversación en el subreddit SpainEconomics que los temas macroeconómicos que afectan a la población en general, como la política o la economía.**.
 
-Y efectivamente, los datos nos dieron la razón.
+En otras palabras, creíamos que la gente comenta más cuando se toca su bolsillo directamente que cuando se habla de asuntos económicos generales. Y los datos confirmaron esta intuición.
 
 ---
 
-## Cómo lo Hicimos
+## El Proceso
 
 ### 1. Extracción de Datos ([Extractor reddit.ipynb](Extractor%20reddit.ipynb))
 
-Primero necesitábamos los datos. Usando la API de Reddit, descargamos todos los comentarios del subreddit SpainEconomics desde enero de 2022. Para respetar la privacidad, eliminamos cualquier identificación de usuarios y nos quedamos solo con el texto de los comentarios, las fechas y los votos que recibieron.
+Primero necesitábamos los datos. Usando la API de Reddit, descargamos todos los comentarios del subreddit SpainEconomics desde octubre de 2024 hasta octubre de 2025. El dataset inicial contenía 38,726 comentarios con información sobre el título del post, el texto del comentario, los votos recibidos, las fechas y enlaces de referencia.
 
-Al final obtuvimos miles de comentarios que representan tres años de conversaciones sobre economía española.
+Para respetar la privacidad de los usuarios, eliminamos cualquier identificación personal, manteniendo únicamente el contenido textual, las fechas y las puntuaciones de los comentarios. Esto nos dio un corpus robusto de conversaciones sobre economía española durante un año completo.
 
-### 2. Limpieza y Preparación ([preparacion_y_analisis.ipynb](preparacion_y_analisis.ipynb))
+### 2. Limpieza y Preparación de Datos ([preparacion_y_analisis.ipynb](preparacion_y_analisis.ipynb))
 
-Los datos crudos de internet nunca vienen perfectos. Había que limpiarlos y organizarlos:
+Los datos crudos de internet nunca vienen perfectos. El proceso de limpieza fue exhaustivo:
 
-**Limpieza básica:**
-- Eliminamos comentarios duplicados
-- Filtramos para quedarnos solo con comentarios en español
-- Quitamos enlaces, menciones y caracteres especiales que no aportaban al análisis
+**Validación inicial:**
+Verificamos que el dataset estaba completo, sin valores nulos ni filas duplicadas. Eliminamos columnas que solo contenían identificadores sin valor analítico.
 
-**Análisis temporal:**
-Descubrimos que la actividad no es uniforme. Hay días con muchos más comentarios que otros, y sorprendentemente, la gente comenta más entre semana que los fines de semana. También identificamos meses particularmente activos donde probablemente ocurrieron eventos importantes.
+**Procesamiento temporal:**
+Convertimos las fechas a formato datetime y creamos variables auxiliares como año-mes, semana y día de la semana. Esto nos permitió descubrir patrones interesantes: la gente comenta significativamente más entre semana que los fines de semana, y hay meses particularmente activos que coinciden con eventos económicos relevantes.
 
-**Procesamiento del texto:**
-Para que una computadora entienda texto, hay que transformarlo. Dividimos cada comentario en palabras, eliminamos las muy comunes que no aportan significado (como "el", "de", "y"), y redujimos las palabras a su forma base (por ejemplo, "trabajando" y "trabajar" se tratan como lo mismo).
+**Separación de contenido:**
+Cada entrada contenía tanto el título del post como el comentario. Los separamos para poder analizar ambos de forma independiente.
 
-### 3. Análisis de Sentimiento
+**Filtrado por idioma:**
+Aplicamos detección automática de idioma, conservando únicamente los comentarios en español. Esto eliminó 3,751 entradas en otros idiomas, dejándonos con 34,975 comentarios para el análisis. Esta decisión evitó problemas con palabras irrelevantes de otros idiomas y aseguró la homogeneidad del corpus.
 
-Una cosa es contar cuántos comentarios hay, otra es saber si son positivos o negativos. Para esto usamos tres modelos diferentes de análisis de sentimiento:
+**Normalización del texto:**
+Ya que estamos tratando con un foro sobre economía, el sentimiento de los comentarios es altamente relevante. Sirve como indicativo para entender si la gente está satisfecha o preocupada con el estado actual del país. Sin embargo, somos conscientes de posibles sesgos: Reddit tiene un perfil demográfico particular que podría no representar a toda la población.
 
-- **BERT Multilingual**: Un modelo avanzado entrenado en muchos idiomas
-- **VADER**: Especializado en lenguaje informal de redes sociales
-- **TextBlob**: Basado en diccionarios de palabras con sentimiento asociado
+Para obtener un análisis lo más objetivo posible, decidimos usar tres modelos diferentes con perfiles distintos, basándonos en un benchmark de clasificación de sentimientos publicado por addmaple:
 
-¿Por qué tres? Porque queríamos estar seguros. Y los tres coincidieron en algo: **las conversaciones sobre economía en este subreddit tienden a ser negativas o críticas**. Tiene sentido: cuando las cosas van bien, la gente no suele ir a Reddit a comentarlo.
+- **TextBlob** (sesgo positivo): Basado en diccionarios de palabras con polaridad asociada.
+- **VADER** (sesgo neutro): Especializado en lenguaje informal de redes sociales, reconoce negaciones e intensificadores.
+- **BERT Multilingual** (sesgo negativo): Modelo transformer avanzado entrenado en 104 idiomas.
 
-### 4. Identificación de Tópicos
+¿Por qué tres modelos con diferentes sesgos? Para triangular resultados y obtener una visión más completa. Si el modelo más positivo clasifica la mayoría de comentarios como neutrales o negativos, podemos estar seguros de la naturaleza del corpus.
 
-Aquí viene una de las partes más interesantes. En lugar de decidir nosotros de qué tratan las conversaciones, dejamos que un algoritmo descubriera los temas principales analizando las palabras que aparecen juntas frecuentemente.
+### 3. Modelado de Tópicos Dinámicos
 
-El modelo identificó 5 tópicos principales:
+Esta es una de las partes más interesantes del proyecto. En lugar de imponer nuestras categorías preconcebidas sobre qué temas se discuten, dejamos que un algoritmo de modelado de tópicos (Dynamic Topic Model - DTM) descubriera automáticamente los temas principales analizando qué palabras aparecen juntas con mayor frecuencia.
 
-1. **Trabajo**: Todo sobre empleo, salarios, impuestos y condiciones laborales
-2. **Pensiones**: Jubilación, sistema de pensiones, envejecimiento
-3. **Economía**: PIB, inflación, deuda, indicadores macroeconómicos
-4. **Política**: Gobierno, Europa, políticas económicas nacionales
-5. **Vivienda**: Alquileres, precios, mercado inmobiliario
+Configuramos el modelo para identificar 5 tópicos, ajustando los parámetros para que las palabras clave aparecieran en al menos 5 documentos pero en no más del 40% de ellos. El algoritmo identificó claramente 5 temas diferenciados:
 
-Estos tópicos los agrupamos en dos categorías para nuestro análisis:
-- **Tópicos Individuales** (te afectan directamente): Vivienda, Trabajo, Pensiones
-- **Tópicos Generales** (afectan a todos por igual): Política, Economía
+* **Tópico 0 – Trabajo / Impuestos:** Centrado en el empleo, la carga fiscal, las empresas y la situación laboral.
+* **Tópico 1 – Pensiones / Envejecimiento:** Habla de edad, pensiones, años, hijos, bienestar y temas personales.
+* **Tópico 2 – Economía / Inflación:** Se centra en indicadores macroeconómicos: PIB, inflación, deuda, impuestos, salarios.
+* **Tópico 3 – País / Europa / Política internacional:** Habla de España, Europa, países, empresas y sectores económicos.
+* **Tópico 4 – Vivienda / Alquiler:** Trata sobre precios, alquiler, mercado inmobiliario y acceso a la vivienda.
 
-### 5. Predicción de Tendencias ([mineria de datos final.ipynb](mineria%20de%20datos%20final.ipynb))
+---
 
-Una vez identificados los tópicos, quisimos saber si podíamos predecir cómo evolucionarían las conversaciones en el futuro. Para esto usamos varias técnicas de análisis de series temporales:
+### 4. Análisis de Series Temporales y Predicciones ([mineria de datos final.ipynb](mineria%20de%20datos%20final.ipynb))
 
-**Modelos ARIMA y sus variantes:**
-Estos modelos buscan patrones en cómo los datos cambian con el tiempo. Por ejemplo, si hubo muchos comentarios sobre vivienda ayer, ¿habrá muchos hoy? ¿Los lunes siempre hay más actividad? Probamos diferentes configuraciones para cada tópico.
+Una vez identificados los tópicos, construimos series temporales basadas en el número de comentarios diarios sobre cada tema. El objetivo era doble: entender los patrones temporales y predecir cómo evolucionarían las conversaciones en el futuro.
 
-**Variables relacionadas:**
-Descubrimos algo interesante: algunos tópicos ayudan a predecir otros. Por ejemplo:
-- Los comentarios sobre Economía ayudan a predecir comentarios sobre Pensiones (mejora del 22%)
-- Los comentarios sobre Trabajo también predicen Pensiones, pero menos (mejora del 6%)
+**Modelos ARIMA y SARIMAX:**
+Desarrollamos funciones interactivas que permiten ajustar modelos ARIMA para cada serie temporal. Aplicamos el test de Dickey-Fuller para verificar estacionariedad, obteniendo p-valores inferiores a 0.05 en todos los tópicos, lo que sugiere usar d=0. La selección de hiperparámetros se hizo de forma manual e iterativa: probamos modelos hasta p=10 y q=10, priorizando MSE bajo y AIC reducido.
 
-Esto tiene sentido: cuando hay debates económicos generales, la gente empieza a preocuparse por sus pensiones.
+La inclusión de variables exógenas fue crucial. Descubrimos relaciones fascinantes: los comentarios sobre Economía ayudan a predecir Pensiones con una mejora del 22% en RMSE. Sin embargo, en Trabajo, usar Vivienda como exógena empeoró el RMSE en un 16%, aunque capturó mejor ciertos picos estructurales.
 
-**Análisis exhaustivo:**
-Probamos todas las combinaciones posibles de variables para ver cuál funcionaba mejor. Resultado: 
-- **Pensiones es el más fácil de predecir** (sigue patrones bastante estables)
-- **Economía es el más difícil** (depende de muchos factores y eventos externos)
+**Detección de Anomalías y Deep Learning:**
+Para los casos más complicados, exploramos redes neuronales **LSTM**, que capturan patrones no lineales mejor que los modelos tradicionales. También analizamos la volatilidad con modelos **ARCH/GARCH**, identificando días anómalos (outliers) que suelen coincidir con picos de noticias importantes, lo que nos ayuda a entender cuándo las conversaciones se vuelven más impredecibles.
 
-**Redes Neuronales (LSTM):**
-Para los casos más complicados, usamos un modelo de aprendizaje profundo que puede captar patrones más complejos que los modelos tradicionales. Y funcionó: mejoró las predicciones en los casos más difíciles.
+---
 
-**Detección de Anomalías (ARCH/GARCH):**
-También analizamos la "volatilidad" de las conversaciones. Algunos días hay picos enormes de actividad (probablemente por noticias importantes), otros días están tranquilos. Estos modelos nos ayudan a:
-- Identificar días anómalos (outliers)
-- Entender cuándo las conversaciones se vuelven impredecibles
-- Predecir no solo cuántos comentarios habrá, sino qué tan variable será la actividad
+### 5. Validación de la Hipótesis ([test_hipotesis_topicos.ipynb](test_hipotesis_topicos.ipynb))
 
-### 6. Comprobación de la Hipótesis ([test_hipotesis_topicos.ipynb](test_hipotesis_topicos.ipynb))
+Finalmente, el momento crucial: comprobar si nuestra hipótesis sobre el "yoismo" de las redes sociales se sostiene con evidencia estadística rigurosa. Preparamos los datos agrupando comentarios diarios por tópico y categorizándolos en dos grupos: Individuales (Vivienda, Trabajo, Pensiones) y Generales (Política, Economía).
 
-Finalmente, llegó el momento de la verdad: ¿realmente los tópicos personales generan más conversación?
+**Estadística Descriptiva y Tests de Normalidad:**
+El análisis preliminar mostró que los tópicos individuales tienen una media de comentarios diarios significativamente superior, con un ratio aproximado de 1.4x. El test de **Shapiro-Wilk** reveló que la mayoría de las series no seguían una distribución normal, lo que nos llevó a usar tests no paramétricos.
 
-Para responder esto de forma científicamente rigurosa, aplicamos varios tests estadísticos:
+**Test de Mann-Whitney U y Kruskal-Wallis:**
+Aplicamos el test de Mann-Whitney U para comparar grupos. Resultado: p-valor < 0.05. Rechazamos la hipótesis nula con más del 95% de confianza. Los tópicos individuales generan significativamente más comentarios, con una diferencia de aproximadamente 40%. El test de Kruskal-Wallis confirmó que existen diferencias significativas entre los cinco tópicos analizados.
 
-**Test de Mann-Whitney:**
-Comparamos todos los comentarios de tópicos individuales contra todos los de tópicos generales. Resultado: los tópicos individuales tienen significativamente más comentarios (diferencia de aproximadamente 40%).
-
-**Test de Kruskal-Wallis:**
-Verificamos que los cinco tópicos realmente son diferentes entre sí y no se comportan igual. Confirmado: cada tópico tiene su propio patrón de actividad.
-
-**Análisis del tamaño del efecto:**
-No basta con que la diferencia sea estadísticamente significativa, también tiene que ser prácticamente relevante. Y lo es: las diferencias son lo suficientemente grandes como para importar en el mundo real.
-
-**Comparaciones individuales:**
-Comparamos cada tópico con cada otro. Los tres primeros puestos en cantidad de comentarios los ocupan tópicos individuales (Vivienda, Trabajo, Pensiones). Los generales (Política, Economía) quedan en los últimos lugares.
+**Análisis del Tamaño del Efecto:**
+Para evaluar la magnitud usamos **Cohen's d**, obteniendo un efecto de magnitud medio, y **Cliff's Delta**, que confirma que los tópicos individuales superan consistentemente a los generales. Las comparaciones post-hoc con corrección de Bonferroni ratificaron que estas diferencias no se deben al azar.
 
 ---
 
 ## Resultados Principales
 
-### La hipótesis se confirmó
+### La hipótesis se confirmó rotundamente
+Los temas que afectan directamente la economía personal generan aproximadamente **40% más conversación** que los temas macroeconómicos generales. Confirmamos el "yoismo" de las redes sociales: la gente se involucra más cuando se discuten asuntos que impactan su bolsillo personal.
 
-Los temas que afectan directamente la economía personal generan aproximadamente **40% más conversación** que los temas macroeconómicos generales. Esto es estadísticamente significativo y prácticamente relevante.
+**Ranking definitivo por volumen:**
+1. **Vivienda** - El tema que más conversación genera, con picos dramáticos.
+2. **Trabajo** - Discusiones constantes sobre empleo y condiciones laborales.
+3. **Pensiones** - Patrón estable con picos reactivos ante eventos legislativos.
+4. **Política** - Alta volatilidad ligada a eventos noticiosos.
+5. **Economía** - El más difícil de predecir por su naturaleza multifactorial.
 
-### Ranking de tópicos (por volumen de comentarios):
-1. **Vivienda** - El tema más comentado
-2. **Trabajo** - Segundo lugar
-3. **Pensiones** - Tercer lugar
-4. Política
-5. Economía
-
-### El sentimiento general es negativo
-
-Las conversaciones tienden a ser críticas o negativas. Esto refleja que la gente acude a estos espacios principalmente para expresar preocupaciones o quejas, no para celebrar.
-
-### Hay interdependencias interesantes
-
-Los tópicos no son independientes. Las conversaciones sobre economía general influyen en las discusiones sobre pensiones. Los debates sobre política afectan las conversaciones sobre vivienda. Todo está conectado.
-
-### Podemos predecir tendencias
-
-Con los modelos desarrollados, podemos anticipar con cierta precisión cómo evolucionarán las conversaciones en los próximos días, identificar cuándo habrá picos de actividad y detectar temas emergentes.
-
----
-
-## ¿Por Qué Importa Esto?
-
-**Para entender la opinión pública:**
-Las redes sociales son un termómetro del sentir ciudadano. Este análisis muestra que las preocupaciones personales (vivienda, empleo, pensiones) dominan el discurso económico popular.
-
-**Para políticas públicas:**
-Los tres temas que más conversación generan (Vivienda, Trabajo, Pensiones) son precisamente aquellos que merecen mayor atención de los responsables políticos, porque son los que más preocupan a la ciudadanía.
-
-**Para comunicación:**
-Medios, instituciones y organizaciones pueden usar estos insights para entender qué temas generarán mayor engagement y participación en sus audiencias.
-
-**Para investigación:**
-Este trabajo demuestra que los asuntos económicos que impactan la vida cotidiana movilizan más a las personas que las discusiones macroeconómicas abstractas. Es un patrón que probablemente se repite en otras comunidades y contextos.
+### El sentimiento y la predictibilidad
+Los tres modelos de sentimiento coincidieron: las conversaciones en este subreddit tienden a ser críticas o negativas. Es un termómetro del malestar económico ciudadano. En cuanto a las predicciones, **Pensiones** es el tópico más predecible por sus patrones estables, mientras que **Economía** es el más errático.
 
 ---
 
 ## Conclusión
 
-Este proyecto demuestra que cuando la economía toca directamente el bolsillo de las personas, estas se involucran más en la conversación. La vivienda, el trabajo y las pensiones no son solo temas económicos, son preocupaciones vitales que movilizan la participación ciudadana en espacios digitales.
+Este proyecto confirma algo intuitivo pero raramente cuantificado: **cuando la economía toca directamente el bolsillo de las personas, estas se involucran más en la conversación**. La vivienda, el trabajo y las pensiones no son solo temas económicos abstractos, son preocupaciones vitales que movilizan la participación ciudadana en espacios digitales.
 
-A través de técnicas de ciencia de datos, análisis de sentimiento, modelado de tópicos y estadística rigurosa, hemos podido cuantificar y validar esta intuición: **lo personal es más participativo que lo general, incluso cuando hablamos de economía**.
+Hemos demostrado el "yoismo" de las redes sociales aplicado a discusiones económicas: la gente participa más cuando se habla de su economía personal que cuando se discuten indicadores macroeconómicos del país. Este patrón es estadísticamente robusto, prácticamente relevante y demuestra que lo personal es más participativo que lo general.
 
 ---
-
 **Proyecto realizado para la asignatura de Descubrimiento de Conocimiento en Datos Complejos**
-
-*Datos extraídos del subreddit r/SpainEconomics | Período: Octubre 2024- Octubre 2025*
+*Datos extraídos del subreddit r/SpainEconomics | Período: Octubre 2024 - Octubre 2025*
