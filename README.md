@@ -120,3 +120,6 @@ Hemos demostrado el "yoismo" de las redes sociales aplicado a discusiones econó
 ---
 **Proyecto realizado para la asignatura de Descubrimiento de Conocimiento en Datos Complejos**
 *Datos extraídos del subreddit r/SpainEconomics | Período: Octubre 2024 - Octubre 2025*
+
+Realizado por Juan Moreno Segura, Alonso Ruiz Palomo y Marcos Erans Batista. Diciembre 2025.
+
