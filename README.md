@@ -115,11 +115,11 @@ Los tres modelos de sentimiento coincidieron: las conversaciones en este subredd
 
 Este proyecto confirma algo intuitivo pero raramente cuantificado: **cuando la economía toca directamente el bolsillo de las personas, estas se involucran más en la conversación**. La vivienda, el trabajo y las pensiones no son solo temas económicos abstractos, son preocupaciones vitales que movilizan la participación ciudadana en espacios digitales.
 
-
-Realizado por Juan Moreno Segura, Alonso Ruiz Palomo y Marcos Erans Batista. Diciembre 2025.
-
 Hemos demostrado el "yoismo" de las redes sociales aplicado a discusiones económicas: la gente participa más cuando se habla de su economía personal que cuando se discuten indicadores macroeconómicos del país. Este patrón es estadísticamente robusto, prácticamente relevante y demuestra que lo personal es más participativo que lo general.
 
 ---
 **Proyecto realizado para la asignatura de Descubrimiento de Conocimiento en Datos Complejos**
 *Datos extraídos del subreddit r/SpainEconomics | Período: Octubre 2024 - Octubre 2025*
+
+Realizado por Juan Moreno Segura, Alonso Ruiz Palomo y Marcos Erans Batista. Diciembre 2025.
+
